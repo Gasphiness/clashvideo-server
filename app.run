@@ -1,0 +1,24 @@
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "API Flask fonctionne ✅"
+
+@app.route("/api/download", methods=["POST"])
+def download():
+    data = request.get_json()
+    video_url = data.get("url")
+
+    if not video_url:
+        return jsonify({"error": "❌ Aucun lien fourni"}), 400
+
+    # Pour tester simplement, on retourne l’URL reçue
+    return jsonify({
+        "message": "Téléchargement en cours...",
+        "url": video_url
+    })
+
+if __name__ == "__main__":
+    app.run(debug=True, host="127.0.0.1", port=5000)
