@@ -45,23 +45,9 @@ def download_with_ytdlp(url, cookies_dict, output_path, audio_only=False):
         'outtmpl': output_path,
         'quiet': True,
         'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
-<<<<<<< HEAD
-        'noplaylist': True,  # Empêche de télécharger une playlist entière
-        'cookiesfrombrowser': None,  # Pas de cookies => vidéos publiques uniquement
-        'ignoreerrors': False,  # Stoppe si vidéo inaccessible
-    }
-    with YoutubeDL(ydl_opts) as ydl:
-        info = ydl.extract_info(video_link, download=False)
-        if info.get('is_live') or info.get('was_live'):
-            raise Exception("Vidéo en direct non supportée.")
-        if info.get('requested_formats') is None and info.get('formats') is None:
-            raise Exception("Vidéo non accessible publiquement.")
-        ydl.download([video_link])
-=======
         'ffmpeg_location': FFMPEG_PATH,
         'noplaylist': True,
     }
->>>>>>> 503cd22 (Initial commit API Flask yt-dlp)
 
     if audio_only:
         ydl_opts.update({
@@ -75,13 +61,8 @@ def download_with_ytdlp(url, cookies_dict, output_path, audio_only=False):
     else:
         ydl_opts.update({'format': 'best[ext=mp4]/best'})
 
-<<<<<<< HEAD
-    if os.path.exists(DOWNLOAD_PATH):
-        os.remove(DOWNLOAD_PATH)
-=======
     if cookies_file:
         ydl_opts['cookiefile'] = cookies_file
->>>>>>> 503cd22 (Initial commit API Flask yt-dlp)
 
     try:
         with YoutubeDL(ydl_opts) as ydl:
@@ -125,7 +106,7 @@ def download_video():
     if not url or not is_valid_url(url):
         return jsonify({"error": "URL manquante ou invalide"}), 400
 
-    output_path = os.path.join(DOWNLOAD_DIR, f"video")
+    output_path = os.path.join(DOWNLOAD_DIR, f"video_{timestamp}")
 
     try:
         actual_filepath = download_with_ytdlp(url, cookies, output_path, audio_only=False)
@@ -153,7 +134,7 @@ def download_audio():
         return jsonify({"error": "URL manquante ou invalide"}), 400
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    output_path = os.path.join(DOWNLOAD_DIR, f"audio")
+    output_path = os.path.join(DOWNLOAD_DIR, f"audio_{timestamp}")
 
     try:
         actual_filepath = download_with_ytdlp(url, cookies, output_path, audio_only=True)
